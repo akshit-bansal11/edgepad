@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">यह टैबलेट</string>
+  <string name="clip_history_from_phone">इस टैबलेट से</string>
+  <string name="second_phone_only">केवल टैबलेट</string>
+  <string name="capture_to_phone">टैबलेट पर</string>
+  <string name="display_share_phone">यह टैबलेट लैपटॉप पर दिखाएँ</string>
+  <string name="display_sharing">यह टैबलेट लैपटॉप पर दिख रहा है</string>
+  <string name="phone_notify_setting">टैबलेट की सूचनाएँ लैपटॉप पर भेजें</string>
+  <string name="guide_art_phone">टैबलेट</string>
+  <string name="auto_lock">टैबलेट का कनेक्शन टूटने पर लैपटॉप लॉक करें</string>
+</resources>

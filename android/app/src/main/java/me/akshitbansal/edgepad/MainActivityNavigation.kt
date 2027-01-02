@@ -889,7 +889,7 @@ private fun MainActivity.carriedTile(
 }
 
 /** The narrowest tablet, by Android's own measure. */
-private const val TABLET_DP = 600
+internal const val TABLET_DP = 600
 
 /** The keyboard screen's trackpad: the surface's recogniser with the person's own gestures, and no shapes. */
 private fun MainActivity.keyboardTrackpad(send: (Frame) -> Unit): TrackpadRecognizer =

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">Bu tablet</string>
+  <string name="clip_history_from_phone">Bu tabletten</string>
+  <string name="second_phone_only">Yalnızca tablet</string>
+  <string name="capture_to_phone">Tablete</string>
+  <string name="display_share_phone">Bu tableti dizüstünde göster</string>
+  <string name="display_sharing">Bu tablet dizüstünde gösteriliyor</string>
+  <string name="phone_notify_setting">Tablet bildirimlerini dizüstüne gönder</string>
+  <string name="guide_art_phone">Tablet</string>
+  <string name="auto_lock">Tablet bağlantısı koparsa dizüstünü kilitle</string>
+</resources>

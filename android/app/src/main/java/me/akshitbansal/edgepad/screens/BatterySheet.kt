@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.content.Context
 import android.animation.ValueAnimator
 import android.app.Dialog
 import android.graphics.Canvas
@@ -154,7 +155,7 @@ class BatterySheet(
             shown = line
             val row = line.row
             val p = ui.palette
-            icon.setImageResource(iconOf(row))
+            icon.setImageResource(iconOf(ui.context, row))
             icon.setColorFilter(p.ink)
             name.text = line.name
             when {
@@ -517,9 +518,12 @@ private fun percentText(value: String): CharSequence {
     return text
 }
 
-private fun iconOf(r: BatteryRow): Int =
+private fun iconOf(
+    context: Context,
+    r: BatteryRow,
+): Int =
     if (r.isPhone) {
-        R.drawable.ic_smartphone
+        context.thisDeviceIcon()
     } else {
         when (r.kind) {
             BatteryKind.LAPTOP -> R.drawable.ic_laptop

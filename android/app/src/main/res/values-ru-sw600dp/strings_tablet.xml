@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">Этот планшет</string>
+  <string name="clip_history_from_phone">С этого планшета</string>
+  <string name="second_phone_only">Только планшет</string>
+  <string name="capture_to_phone">На планшет</string>
+  <string name="display_share_phone">Показать этот планшет на ноутбуке</string>
+  <string name="display_sharing">Этот планшет показывается на ноутбуке</string>
+  <string name="phone_notify_setting">Отправлять уведомления планшета на ноутбук</string>
+  <string name="guide_art_phone">Планшет</string>
+  <string name="auto_lock">Блокировать ноутбук при обрыве связи с планшетом</string>
+</resources>

@@ -13,6 +13,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.drawFitted
+import me.akshitbansal.edgepad.screens.thisDeviceIcon
 import kotlin.math.roundToInt
 
 /**
@@ -78,7 +79,7 @@ class BatteryStrip(
         private set
     private var baseline = 0f
     private val laptopIcon = icon(R.drawable.ic_laptop, dim)
-    private val phoneIcon = icon(R.drawable.ic_smartphone, dim)
+    private val phoneIcon = icon(context.thisDeviceIcon(), dim)
     private val widths = FloatArray(MAX_CHIPS)
 
     private val outline =

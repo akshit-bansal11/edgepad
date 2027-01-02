@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">هذا الجهاز اللوحي</string>
+  <string name="clip_history_from_phone">من هذا الجهاز اللوحي</string>
+  <string name="second_phone_only">الجهاز اللوحي فقط</string>
+  <string name="capture_to_phone">إلى الجهاز اللوحي</string>
+  <string name="display_share_phone">عرض هذا الجهاز اللوحي على الحاسوب</string>
+  <string name="display_sharing">يُعرض هذا الجهاز اللوحي على الحاسوب</string>
+  <string name="phone_notify_setting">إرسال إشعارات الجهاز اللوحي إلى اللابتوب</string>
+  <string name="guide_art_phone">الجهاز اللوحي</string>
+  <string name="auto_lock">قفل اللابتوب عند انقطاع الجهاز اللوحي</string>
+</resources>

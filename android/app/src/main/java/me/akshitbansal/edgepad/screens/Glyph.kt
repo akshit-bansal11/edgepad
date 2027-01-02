@@ -30,6 +30,7 @@ class Glyph(
         CHECK(R.drawable.ic_check),
         LAPTOP(R.drawable.ic_laptop),
         PHONE(R.drawable.ic_smartphone),
+        TABLET(R.drawable.ic_tablet),
         KEYBOARD(R.drawable.ic_set_keyboard),
         SCAN_QR(R.drawable.ic_scan_qr_code),
         MIC(R.drawable.ic_mic),
