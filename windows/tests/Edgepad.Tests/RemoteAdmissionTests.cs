@@ -65,16 +65,16 @@ public sealed class RemoteAdmissionTests : IDisposable
         Assert.Equal(expected, SessionHost.CanAttach(isPrimary, liveRemote, socketRemote));
 
     [Theory]
-    [InlineData(false, false, LinkKind.Network, false, PhoneAddress, true)]
-    [InlineData(true, false, LinkKind.Network, false, PhoneAddress, false)]
-    [InlineData(false, true, LinkKind.Network, false, PhoneAddress, false)]
-    [InlineData(false, false, LinkKind.Bluetooth, false, PhoneAddress, false)]
-    [InlineData(false, false, LinkKind.Network, true, PhoneAddress, false)]
-    [InlineData(false, false, LinkKind.Network, false, "AA:BB:CC:DD:EE:FF", false)]
-    [InlineData(false, false, LinkKind.Network, false, "link:not-hex", false)]
+    [InlineData(false, false, nameof(LinkKind.Network), false, PhoneAddress, true)]
+    [InlineData(true, false, nameof(LinkKind.Network), false, PhoneAddress, false)]
+    [InlineData(false, true, nameof(LinkKind.Network), false, PhoneAddress, false)]
+    [InlineData(false, false, nameof(LinkKind.Bluetooth), false, PhoneAddress, false)]
+    [InlineData(false, false, nameof(LinkKind.Network), true, PhoneAddress, false)]
+    [InlineData(false, false, nameof(LinkKind.Network), false, "AA:BB:CC:DD:EE:FF", false)]
+    [InlineData(false, false, nameof(LinkKind.Network), false, "link:not-hex", false)]
     public void RemoteJoinRequiresLiveProvedHomeNetworkSession(
-        bool guest, bool remote, LinkKind kind, bool playerTwoOnly, string address, bool expected) =>
-        Assert.Equal(expected, Session.CanUseRemoteJoin(guest, remote, kind, playerTwoOnly, address));
+        bool guest, bool remote, string linkKind, bool playerTwoOnly, string address, bool expected) =>
+        Assert.Equal(expected, Session.CanUseRemoteJoin(guest, remote, Enum.Parse<LinkKind>(linkKind), playerTwoOnly, address));
 
     [Fact]
     public void ProductionServerAddressStaysUnsetAndMetadataGatesSwitch()
