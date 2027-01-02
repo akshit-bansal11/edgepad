@@ -34,7 +34,6 @@ private const val CODE_SPACE = 0x20
 private const val CODE_LEFT = 0x25
 private const val CODE_DOWN = 0x28
 
-
 /** The gap between keys, shrunk on a crowded board to this share of a cell so the keys do not vanish. */
 private const val GAP_DP = 6f
 private const val GAP_SHARE = 0.15f
