@@ -239,8 +239,7 @@ class BatteryStrip(
         return context.getString(spoken, row.name, chip.label)
     }
 
-    private fun fixedOf(chip: Chip): Float =
-        BatteryShape.fixedWidth(chip.icon != null, chip.icon != null && iconsShown)
+    private fun fixedOf(chip: Chip): Float = BatteryShape.fixedWidth(chip.icon != null, chip.icon != null && iconsShown)
 
     /** A large font scale shrinks the labels to fit the strip rather than spilling out of it. */
     private fun fitText() {

@@ -109,6 +109,7 @@ object BatteryShape {
     const val NUB_W_DP = 2f
     const val NUB_H_DP = 5.5f
     const val NUB_GAP_DP = 1f
+
     /** The charging bolt's height: a little over the body's, on which it is drawn. */
     const val BOLT_H_DP = 12f
 
