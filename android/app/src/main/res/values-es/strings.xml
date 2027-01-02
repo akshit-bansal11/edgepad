@@ -703,4 +703,15 @@
   <string name="save_access_refused">Permite el acceso al almacenamiento para guardar archivos en Android 9.</string>
   <string name="uses_perm_storage_title">Almacenamiento (Android 9)</string>
   <string name="uses_perm_storage_body">Guarda lo que envía la laptop, capturas, fotos y grabaciones en Downloads, Pictures y Movies. Se pide al guardar por primera vez; Android 10 y posteriores no necesitan permiso.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">¿Acceder a %1$s a distancia?</string>
+  <string name="remote_join_body">Un servidor conoce cuándo tus dispositivos están en línea y su dirección de internet. No puede ver nada de lo que haces.</string>
+  <string name="remote_join_allow">Permitir</string>
+  <string name="remote_from_away">A distancia</string>
+  <string name="link_notice_from_away">Conectado a distancia</string>
+  <string name="remote_no_direct_path">No hay conexión directa desde esta red. Prueba con otra red.</string>
+  <string name="remote_laptop_offline">Tu laptop no está en línea</string>
+  <string name="remote_metered_body">El vídeo usa unos 1,35 GB por hora.</string>
+  <string name="remote_metered_continue">Continuar</string>
 </resources>

@@ -12,6 +12,7 @@ import me.akshitbansal.edgepad.link.net.PairingKeys
 import me.akshitbansal.edgepad.link.net.RelayAddress
 import me.akshitbansal.edgepad.link.net.RelayConnect
 import me.akshitbansal.edgepad.link.net.RelayDial
+import me.akshitbansal.edgepad.link.net.RemoteUiRules
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.link.net.SecureChannel
 import java.io.IOException
@@ -74,6 +75,8 @@ class TcpTransport(
     // The dialer that opened this link from away (direct remote or relay), null on the home network.
     @Volatile private var awayDial: RelayDial? = null
 
+    @Volatile private var remoteLink = false
+
     override val peer: InetAddress? get() = connectedHost
 
     @Volatile override var via: Transport? = null
@@ -114,6 +117,9 @@ class TcpTransport(
     override val relayDial: RelayDial?
         get() = awayDial
 
+    override val isRemote: Boolean
+        get() = remoteLink
+
     override fun open(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
@@ -136,8 +142,21 @@ class TcpTransport(
             openHome(showCode, confirmed, homeDeadline(), order, cut)
         } catch (e: IOException) {
             if (closed) throw e
+            val awayFailure =
+                try {
+                    openAway()?.let { return it }
+                    null
+                } catch (failure: LinkFailure) {
+                    failure
+                }
             // With no away link after all, cut addresses get their full time, or a slow laptop at home is missed.
-            openAway() ?: if (cut.isEmpty()) throw e else openHome(showCode, confirmed, null, cut, mutableListOf())
+            if (cut.isEmpty()) throw awayFailure ?: e
+            try {
+                openHome(showCode, confirmed, null, cut, mutableListOf())
+            } catch (homeAgain: IOException) {
+                if (closed || awayFailure == null) throw homeAgain
+                throw awayFailure
+            }
         }
     }
 
@@ -156,7 +175,7 @@ class TcpTransport(
         val direct = remote(laptopId)
         if (direct != null) {
             val key = stored.pairingKey(laptopId) ?: return null
-            return openVia(direct, stored, key, savedDial = direct)
+            return openVia(direct, stored, key, savedDial = direct, directRemote = true)
         }
         val address = stored.relayAddress(laptopId) ?: return null
         val key = stored.pairingKey(laptopId) ?: return null
@@ -173,6 +192,7 @@ class TcpTransport(
         stored: PairingKeys,
         key: ByteArray,
         savedDial: RelayDial,
+        directRemote: Boolean = false,
     ): Streams? {
         var joined: Socket? = null
         try {
@@ -185,10 +205,12 @@ class TcpTransport(
                 closeQuietly(s)
                 return null
             }
+            remoteLink = directRemote
             awayDial = savedDial
             return ready(s, stored, channel)
         } catch (e: IOException) {
             joined?.let(::closeQuietly)
+            if (directRemote) RemoteUiRules.remoteErrorCause(e)?.let { throw LinkFailure(LaptopLink.Closure(it)) }
             return null
         } catch (e: GeneralSecurityException) {
             joined?.let(::closeQuietly)

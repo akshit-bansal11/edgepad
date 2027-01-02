@@ -719,4 +719,15 @@
   <string name="save_access_refused">Zezwól na dostęp do pamięci, aby zapisywać pliki na Androidzie 9.</string>
   <string name="uses_perm_storage_title">Pamięć (Android 9)</string>
   <string name="uses_perm_storage_body">Zapisuje to, co wysyła laptop, zrzuty, zdjęcia i nagrania w Downloads, Pictures i Movies. Pytanie pojawia się przy pierwszym zapisie; Android 10 i nowsze nie wymagają zgody.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">Łączyć się z %1$s zdalnie?</string>
+  <string name="remote_join_body">Serwer widzi, kiedy Twoje urządzenia są online, oraz ich adres internetowy. Nie widzi niczego, co robisz.</string>
+  <string name="remote_join_allow">Zezwól</string>
+  <string name="remote_from_away">Zdalnie</string>
+  <string name="link_notice_from_away">Połączono zdalnie</string>
+  <string name="remote_no_direct_path">Brak bezpośredniego połączenia z tej sieci. Spróbuj innej sieci.</string>
+  <string name="remote_laptop_offline">Twój laptop nie jest online</string>
+  <string name="remote_metered_body">Obraz wideo zużywa około 1,35 GB na godzinę.</string>
+  <string name="remote_metered_continue">Kontynuuj</string>
 </resources>

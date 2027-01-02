@@ -97,6 +97,7 @@ internal fun MainActivity.syncLinkService() {
                 settings.clipboardSync,
                 settings.seekBack,
                 settings.seekForward,
+                remoteEnabled = resources.getBoolean(R.bool.remote_enabled),
             )
         } else {
             null

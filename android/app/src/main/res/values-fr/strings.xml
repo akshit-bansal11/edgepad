@@ -701,4 +701,15 @@
   <string name="save_access_refused">Autorisez l\'accès au stockage pour enregistrer des fichiers sur Android 9.</string>
   <string name="uses_perm_storage_title">Stockage (Android 9)</string>
   <string name="uses_perm_storage_body">Enregistre ce que l\'ordinateur envoie, les captures, les photos et les vidéos dans Downloads, Pictures et Movies. Demandé au premier enregistrement ; Android 10 et ultérieur n\'en ont pas besoin.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">Accéder à %1$s à distance ?</string>
+  <string name="remote_join_body">Un serveur sait quand vos appareils sont en ligne et connaît leur adresse Internet. Il ne peut rien voir de ce que vous faites.</string>
+  <string name="remote_join_allow">Autoriser</string>
+  <string name="remote_from_away">À distance</string>
+  <string name="link_notice_from_away">Connecté à distance</string>
+  <string name="remote_no_direct_path">Aucune connexion directe depuis ce réseau. Essayez un autre réseau.</string>
+  <string name="remote_laptop_offline">Votre ordinateur n’est pas en ligne</string>
+  <string name="remote_metered_body">La vidéo consomme environ 1,35 Go par heure.</string>
+  <string name="remote_metered_continue">Continuer</string>
 </resources>

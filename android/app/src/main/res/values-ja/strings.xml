@@ -670,4 +670,15 @@
   <string name="save_access_refused">Android 9 でファイルを保存するには、ストレージへのアクセスを許可してください。</string>
   <string name="uses_perm_storage_title">ストレージ（Android 9）</string>
   <string name="uses_perm_storage_body">ノートPCから届くファイル、キャプチャ、写真、録画を Downloads、Pictures、Movies に保存します。最初の保存時に確認します。Android 10 以降では権限は不要です。</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">外出先から %1$s に接続しますか？</string>
+  <string name="remote_join_body">サーバーはデバイスがオンラインになった時刻とインターネットアドレスを把握しますが、操作内容は一切見えません。</string>
+  <string name="remote_join_allow">許可</string>
+  <string name="remote_from_away">外出先から</string>
+  <string name="link_notice_from_away">外出先から接続中</string>
+  <string name="remote_no_direct_path">このネットワークからは直接接続できません。別のネットワークをお試しください。</string>
+  <string name="remote_laptop_offline">ノートPCはオンラインではありません</string>
+  <string name="remote_metered_body">動画は1時間あたり約 1.35 GB を消費します。</string>
+  <string name="remote_metered_continue">続ける</string>
 </resources>

@@ -27,6 +27,7 @@ data class LinkNotice(
     val isPlaying: Boolean = false,
     val seekBack: Int = 0,
     val seekForward: Int = 0,
+    val fromAway: Boolean = false,
 )
 
 /**
@@ -59,6 +60,7 @@ internal fun linkNotice(
     clipboard: Boolean = false,
     seekBack: Int = Seek.DEFAULT_BACK,
     seekForward: Int = Seek.DEFAULT_FORWARD,
+    remoteEnabled: Boolean = false,
 ): LinkNotice? {
     val live = laptops.filter { it.connected }
     val shown = live.firstOrNull { it === selected } ?: live.firstOrNull()
@@ -78,6 +80,7 @@ internal fun linkNotice(
         isPlaying = state.flag(ControlId.MEDIA_POSITION),
         seekBack = if (canSeek(state)) seekBack else 0,
         seekForward = if (canSeek(state)) seekForward else 0,
+        fromAway = remoteEnabled && shown.isRemote,
     )
 }
 

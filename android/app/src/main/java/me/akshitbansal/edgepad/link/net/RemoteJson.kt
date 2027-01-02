@@ -82,6 +82,8 @@ internal object RemoteJson {
         body: String,
     ): String = """{"t":"msg","to":"$to","sid":"$sid","body":"$body"}"""
 
+    fun encodeRemove(dev: String): String = """{"t":"remove","dev":"$dev"}"""
+
     fun encodeHello(np: String): ByteArray = """{"k":"hello","np":"$np"}""".toByteArray(Charsets.UTF_8)
 
     fun encodeOffer(

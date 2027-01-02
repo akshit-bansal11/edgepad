@@ -13,9 +13,10 @@ class LinkNoticeTest {
     private fun laptop(
         name: String,
         connected: Boolean = true,
+        isRemote: Boolean = false,
     ): Laptop {
         val target = Target.Network(name.toByteArray().copyOf(16), name, emptyList(), 47321)
-        return Laptop(target.key, name, Transport.WIFI, target).apply { link = FakeLink(connected) }
+        return Laptop(target.key, name, Transport.WIFI, target).apply { link = FakeLink(connected, isRemote) }
     }
 
     @Test
@@ -95,8 +96,18 @@ class LinkNoticeTest {
         assertEquals(false, linkNotice(listOf(desk), desk, clipboard = false)?.sharing)
     }
 
+    @Test
+    fun fromAwayIsOnlySetWhenEnabledAndRemote() {
+        val remote = laptop("Desk", isRemote = true)
+        val local = laptop("Desk", isRemote = false)
+        assertEquals(true, linkNotice(listOf(remote), remote, remoteEnabled = true)?.fromAway)
+        assertEquals(false, linkNotice(listOf(remote), remote, remoteEnabled = false)?.fromAway)
+        assertEquals(false, linkNotice(listOf(local), local, remoteEnabled = true)?.fromAway)
+    }
+
     private class FakeLink(
         override val connected: Boolean,
+        override val isRemote: Boolean = false,
     ) : ManagedLink {
         override val id: Any = Any()
         override val wasConnected = true

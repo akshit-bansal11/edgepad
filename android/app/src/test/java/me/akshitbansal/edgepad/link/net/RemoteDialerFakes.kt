@@ -29,6 +29,7 @@ internal class FakeSignal(
 ) : SignalConnection {
     private val queue = LinkedBlockingQueue<String>()
     private val reads = AtomicInteger()
+    val sent = mutableListOf<String>()
     val waiting = CountDownLatch(1)
 
     @Volatile var closed = false
@@ -53,6 +54,7 @@ internal class FakeSignal(
 
     override fun sendText(text: String) {
         if (closed) throw IOException("closed")
+        sent.add(text)
     }
 
     override fun close() {

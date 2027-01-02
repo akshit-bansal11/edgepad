@@ -271,6 +271,38 @@ class RemoteDialerTest {
         assertTrue(quietSignal.closed)
     }
 
+    @Test
+    fun removeSendsRemoveEvenWhenLaptopIsOfflineAndSkipsWhenOffOrUnconfigured() {
+        val noCall: (URI, String, (Socket) -> Unit) -> SignalConnection = { _, _, _ -> error("unexpected") }
+        assertFalse(makeDialer(enabled = false, openSignal = noCall).remove(laptopId))
+        assertFalse(makeDialer(uri = null, openSignal = noCall).remove(laptopId))
+        assertFalse(makeDialer(record = null, openSignal = noCall).remove(laptopId))
+        assertFalse(makeDialer(available = { false }, openSignal = noCall).remove(laptopId))
+
+        val offlineLaptop = FakeSignal("signal.example.com")
+        offlineLaptop.enqueue(helloFrame())
+        offlineLaptop.enqueue(okFrame(laptopOnline = false))
+        val dialer = makeDialer(openSignal = { _, _, _ -> offlineLaptop })
+        assertTrue(dialer.remove(laptopId))
+        assertEquals(RemoteJson.encodeRemove(account.myDev), offlineLaptop.sent.last())
+        assertTrue(offlineLaptop.closed)
+
+        val alreadyGone = FakeSignal("signal.example.com")
+        alreadyGone.enqueue(helloFrame())
+        alreadyGone.enqueue("""{"t":"err","code":"denied"}""")
+        assertTrue(makeDialer(openSignal = { _, _, _ -> alreadyGone }).remove(laptopId))
+        assertTrue(alreadyGone.closed)
+
+        val logs = mutableListOf<String>()
+        val broken =
+            makeDialer(
+                openSignal = { _, _, _ -> throw IOException("down") },
+                onLog = { logs.add(it) },
+            )
+        assertFalse(broken.remove(laptopId))
+        assertEquals(listOf("Remote remove failed (IOException)"), logs)
+    }
+
     private fun makeDialer(
         enabled: Boolean = true,
         uri: URI? = server,

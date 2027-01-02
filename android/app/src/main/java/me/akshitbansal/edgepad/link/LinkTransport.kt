@@ -67,6 +67,9 @@ interface LinkTransport {
     /** Dials more sockets the way this one came, when it came through the relay or direct remote path; null else. */
     val relayDial: RelayDial? get() = null
 
+    /** True only when this link connected through direct remote access (not local or legacy relay). */
+    val isRemote: Boolean get() = false
+
     fun close()
 }
 

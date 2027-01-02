@@ -1,7 +1,9 @@
 package me.akshitbansal.edgepad.link
 
+import me.akshitbansal.edgepad.link.net.LaptopOffline
 import me.akshitbansal.edgepad.link.net.LinkInitiator
 import me.akshitbansal.edgepad.link.net.LinkWire
+import me.akshitbansal.edgepad.link.net.NoDirectPath
 import me.akshitbansal.edgepad.link.net.PairingKeys
 import me.akshitbansal.edgepad.link.net.RelayDial
 import me.akshitbansal.edgepad.link.net.Sas
@@ -381,6 +383,7 @@ class TcpTransportTest {
             assertEquals(1, remoteCalls)
             assertEquals(0, relayCalls)
             assertTrue(transport.relayDial === directDial)
+            assertTrue(transport.isRemote)
             assertNull(transport.remoteJoin("1\n000102030405060708090a0b0c0d0e0f\n101112131415161718191a1b1c1d1e1f"))
             assertNull(transport.remoteJoin(""))
             assertTrue(keys.hasRemote(laptopId))
@@ -501,6 +504,66 @@ class TcpTransportTest {
             assertNull(transport.remoteJoin(""))
             assertFalse(keys.hasRemote(laptopId))
 
+            streams.output.write(plain)
+            streams.output.write(plain)
+            streams.output.flush()
+            assertArrayEquals(plain, readBytes(DataInputStream(streams.input), plain.size))
+            transport.close()
+            laptopDone()
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun directRemoteErrorsPropagateAsNoDirectPathAndLaptopOffline() {
+        val keys = withRemote()
+        val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
+        val noPath =
+            transport(
+                closedPort,
+                keys,
+                LinkInitiator(),
+                remote = {
+                    { _, _ -> throw NoDirectPath() }
+                },
+            )
+        val noPathFailure = assertThrows(LinkFailure::class.java) { noPath.open(showCode = {}, confirmed = { true }) }
+        assertEquals(LaptopLink.Cause.NO_DIRECT_PATH, noPathFailure.closure.cause)
+
+        val offline =
+            transport(
+                closedPort,
+                keys,
+                LinkInitiator(),
+                remote = {
+                    { _, _ -> throw LaptopOffline() }
+                },
+            )
+        val offlineFailure = assertThrows(LinkFailure::class.java) { offline.open(showCode = {}, confirmed = { true }) }
+        assertEquals(LaptopLink.Cause.LAPTOP_OFFLINE, offlineFailure.closure.cause)
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun directRemoteErrorStillTriesCutHomeAddressesFirst() {
+        val keys = withRemote()
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            var dialled = 0
+            val transport =
+                transport(
+                    server.localPort,
+                    keys,
+                    LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") }),
+                    budgetMs = 0,
+                    remote = {
+                        { _, _ ->
+                            dialled++
+                            throw NoDirectPath()
+                        }
+                    },
+                )
+            val streams = transport.open(showCode = {}, confirmed = { true })
+            assertEquals(1, dialled)
+            assertFalse(transport.isRemote)
             streams.output.write(plain)
             streams.output.write(plain)
             streams.output.flush()

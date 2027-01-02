@@ -702,4 +702,15 @@
   <string name="save_access_refused">Consenti l\'accesso all\'archiviazione per salvare i file su Android 9.</string>
   <string name="uses_perm_storage_title">Archiviazione (Android 9)</string>
   <string name="uses_perm_storage_body">Salva ciò che invia il portatile, acquisizioni, foto e registrazioni in Downloads, Pictures e Movies. Richiesta al primo salvataggio; Android 10 e successivi non ne hanno bisogno.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">Raggiungere %1$s a distanza?</string>
+  <string name="remote_join_body">Un server viene a sapere quando i tuoi dispositivi sono online e il loro indirizzo internet. Non può vedere nulla di ciò che fai.</string>
+  <string name="remote_join_allow">Consenti</string>
+  <string name="remote_from_away">A distanza</string>
+  <string name="link_notice_from_away">Connesso a distanza</string>
+  <string name="remote_no_direct_path">Nessuna connessione diretta da questa rete. Prova un’altra rete.</string>
+  <string name="remote_laptop_offline">Il tuo portatile non è online</string>
+  <string name="remote_metered_body">Il video consuma circa 1,35 GB all’ora.</string>
+  <string name="remote_metered_continue">Continua</string>
 </resources>

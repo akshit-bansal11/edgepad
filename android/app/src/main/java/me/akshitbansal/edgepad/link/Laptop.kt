@@ -115,6 +115,9 @@ class Laptop(
 
     val connected: Boolean get() = link?.connected == true
 
+    /** True when the live link came through direct remote access. */
+    val isRemote: Boolean get() = link?.isRemote == true
+
     /** Nothing is happening and nothing is coming: no link, no retry on its way. */
     val idle: Boolean get() = link == null && !reconnecting && retryTimer == null
 

@@ -81,6 +81,7 @@ class LinkService : Service() {
                 isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, false),
                 seekBack = intent.getIntExtra(EXTRA_SEEK_BACK, 0),
                 seekForward = intent.getIntExtra(EXTRA_SEEK_FORWARD, 0),
+                fromAway = intent.getBooleanExtra(EXTRA_FROM_AWAY, false),
             )
         hold(build(this, notice), intent.getBooleanExtra(EXTRA_CAMERA, false))
         return START_NOT_STICKY
@@ -140,6 +141,7 @@ class LinkService : Service() {
         private const val EXTRA_IS_PLAYING = "isPlaying"
         private const val EXTRA_SEEK_BACK = "seekBack"
         private const val EXTRA_SEEK_FORWARD = "seekForward"
+        private const val EXTRA_FROM_AWAY = "fromAway"
         private const val EXTRA_CAMERA = "camera"
 
         /** Whether the running service lets the camera open while Edgepad is not on screen. */
@@ -176,6 +178,7 @@ class LinkService : Service() {
                         .putExtra(EXTRA_IS_PLAYING, notice.isPlaying)
                         .putExtra(EXTRA_SEEK_BACK, notice.seekBack)
                         .putExtra(EXTRA_SEEK_FORWARD, notice.seekForward)
+                        .putExtra(EXTRA_FROM_AWAY, notice.fromAway)
                         .putExtra(EXTRA_CAMERA, camera),
                 )
                 true
@@ -257,6 +260,10 @@ class LinkService : Service() {
                     notice.others > 0 -> {
                         context.resources
                             .getQuantityString(R.plurals.link_notice_more, notice.others, notice.name, notice.others)
+                    }
+
+                    notice.fromAway -> {
+                        context.getString(R.string.link_notice_from_away)
                     }
 
                     else -> {

@@ -700,4 +700,15 @@
   <string name="save_access_refused">Allow storage access to save files on Android 9.</string>
   <string name="uses_perm_storage_title">Storage (Android 9)</string>
   <string name="uses_perm_storage_body">Saves what the laptop sends, captures, photos and recordings into Downloads, Pictures and Movies. Asked at the first save; Android 10 and later need no permission for it.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">Reach %1$s from away?</string>
+  <string name="remote_join_body">A server learns when your devices are online and their internet address. It cannot see anything you do.</string>
+  <string name="remote_join_allow">Allow</string>
+  <string name="remote_from_away">From away</string>
+  <string name="link_notice_from_away">Connected from away</string>
+  <string name="remote_no_direct_path">No direct connection from this network. Try another network.</string>
+  <string name="remote_laptop_offline">Your laptop is not online</string>
+  <string name="remote_metered_body">Video uses about 1.35 GB an hour.</string>
+  <string name="remote_metered_continue">Continue</string>
 </resources>

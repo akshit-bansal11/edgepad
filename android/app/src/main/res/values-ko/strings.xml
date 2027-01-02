@@ -653,4 +653,15 @@
   <string name="save_access_refused">Android 9에서 파일을 저장하려면 저장공간 액세스를 허용하세요.</string>
   <string name="uses_perm_storage_title">저장공간 (Android 9)</string>
   <string name="uses_perm_storage_body">노트북에서 보낸 파일, 캡처, 사진, 녹화를 Downloads, Pictures, Movies에 저장합니다. 처음 저장할 때 요청하며, Android 10 이상에서는 권한이 필요 없습니다.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">외부에서 %1$s에 연결할까요?</string>
+  <string name="remote_join_body">서버는 기기의 온라인 상태와 인터넷 주소만 알 수 있으며, 사용자의 작업 내용은 볼 수 없습니다.</string>
+  <string name="remote_join_allow">허용</string>
+  <string name="remote_from_away">외부에서</string>
+  <string name="link_notice_from_away">외부에서 연결됨</string>
+  <string name="remote_no_direct_path">이 네트워크에서는 직접 연결할 수 없습니다. 다른 네트워크를 시도하세요.</string>
+  <string name="remote_laptop_offline">노트북이 온라인 상태가 아닙니다</string>
+  <string name="remote_metered_body">동영상은 시간당 약 1.35 GB의 데이터를 사용합니다.</string>
+  <string name="remote_metered_continue">계속</string>
 </resources>

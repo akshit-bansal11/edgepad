@@ -77,6 +77,7 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     val first = saved.none { it.id == laptop.target.key }
     remember(laptop)
     syncService()
+    refreshAwayBanner()
     if (laptop !== selected) {
         refreshDevices()
         return
@@ -304,6 +305,7 @@ internal fun MainActivity.linkClosed(
     LaptopFollowers.changed()
     refreshBlobLinks()
     syncService()
+    refreshAwayBanner()
     refreshBatteries()
     if (laptop === selected && closure.cause == LaptopLink.Cause.REFUSED) {
         window.decorView.buzz(hapticReject)
@@ -412,6 +414,7 @@ internal fun MainActivity.linkSelected(laptop: Laptop?) {
     floating?.hide()
     floating = null
     syncService()
+    refreshAwayBanner()
     CaptureInbox.owner = laptop?.link?.id
     refreshBatteries()
     picker.setRtt(laptop?.rtt?.median() ?: Double.NaN)
@@ -461,6 +464,8 @@ private fun MainActivity.describe(
         LaptopLink.Cause.PAIRING_FAILED -> getString(R.string.link_pairing_failed)
         LaptopLink.Cause.PAIRING_LOCKED -> getString(R.string.link_pairing_locked)
         LaptopLink.Cause.QR_GONE -> getString(R.string.link_qr_gone)
+        LaptopLink.Cause.NO_DIRECT_PATH -> getString(R.string.remote_no_direct_path)
+        LaptopLink.Cause.LAPTOP_OFFLINE -> getString(R.string.remote_laptop_offline)
     }
 
 /** Bluetooth and the network fail for different reasons, and so ask for different things. */

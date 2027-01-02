@@ -166,11 +166,49 @@ internal class RemoteDialer(
         }
     }
 
+    /** Best-effort removal of this phone's device entry from the signalling server before local deletion. */
+    fun remove(laptopId: ByteArray): Boolean {
+        val uri = server ?: return false
+        if (!enabled()) return false
+        val account = remoteAccount(laptopId) ?: return false
+        if (!available()) return false
+        var signal: SignalConnection? = null
+        return try {
+            val conn = openSignal(uri, account.accountId) {}
+            signal = conn
+            authenticate(conn, laptopId, account)
+            conn.sendText(RemoteJson.encodeRemove(account.myDev))
+            true
+        } catch (e: RemoteRemoved) {
+            // Already removed on the server.
+            true
+        } catch (e: IOException) {
+            onLog("Remote remove failed (${e::class.java.simpleName})")
+            false
+        } catch (e: GeneralSecurityException) {
+            onLog("Remote remove failed (${e::class.java.simpleName})")
+            false
+        } finally {
+            signal?.let(::closeQuietly)
+        }
+    }
+
     private fun signIn(
         signal: SignalConnection,
         laptopId: ByteArray,
         account: RemoteAccount,
     ) {
+        val message = authenticate(signal, laptopId, account)
+        val laptop = message.devices.firstOrNull { it.dev == account.laptopDev && it.role == "laptop" }
+        if (laptop == null) throw RemoteRemoved()
+        if (!laptop.online) throw LaptopOffline()
+    }
+
+    private fun authenticate(
+        signal: SignalConnection,
+        laptopId: ByteArray,
+        account: RemoteAccount,
+    ): ServerMessage.Ok {
         val hello =
             RemoteJson.parseServer(signal.readText() ?: throw closedError(signal)) as? ServerMessage.Hello
                 ?: throw IOException(BAD_REPLY)
@@ -184,10 +222,8 @@ internal class RemoteDialer(
             when (val message = RemoteJson.parseServer(raw)) {
                 is ServerMessage.Ok -> {
                     val me = message.devices.firstOrNull { it.dev == account.myDev && it.role == "phone" }
-                    val laptop = message.devices.firstOrNull { it.dev == account.laptopDev && it.role == "laptop" }
-                    if (me == null || laptop == null) throw RemoteRemoved()
-                    if (!laptop.online) throw LaptopOffline()
-                    return
+                    if (me == null) throw RemoteRemoved()
+                    return message
                 }
 
                 is ServerMessage.Pong -> {

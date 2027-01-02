@@ -141,6 +141,12 @@ class LaptopLink(
 
         /** A QR pairing found no code showing on the laptop: it was used, ran out, or was closed. */
         QR_GONE,
+
+        /** Direct remote access found no direct path between phone and laptop. */
+        NO_DIRECT_PATH,
+
+        /** Direct remote access reported the laptop is not connected to the signalling server. */
+        LAPTOP_OFFLINE,
     }
 
     /**
@@ -211,6 +217,9 @@ class LaptopLink(
 
     /** [LinkTransport.relayDial]. */
     val relayDial: RelayDial? get() = transport.relayDial
+
+    /** [LinkTransport.isRemote]. */
+    val isRemote: Boolean get() = transport.isRemote
 
     /** The frames [send] has queued and the writer has not taken yet. */
     val queued: Int get() = outbox.size
