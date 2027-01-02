@@ -155,6 +155,7 @@ PAGE = """<!doctype html>
 <script src="lib/ui/laptop.js"></script>
 <script src="ui/screens6.js"></script>
 <script src="ui/film.js"></script>
+<script>window.__filmReady.then((tl) => {{ window.__timelines["{id}"] = tl; window.__hfForceTimelineRebind?.(); }});</script>
 </body>
 </html>
 """
