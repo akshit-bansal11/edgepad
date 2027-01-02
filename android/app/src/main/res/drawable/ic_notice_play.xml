@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: play, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M5.25 4.5Q5.25 2 7.397 3.282L19.853 10.718Q22 12 19.853 13.282L7.397 20.718Q5.25 22 5.25 19.5Z" />
+</vector>

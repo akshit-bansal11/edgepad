@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: phone-cast-off, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M2.25 4.75Q2.25 3.25 3.75 3.25L11.75 3.25Q13.25 3.25 13.25 4.75L13.25 13.75Q13.25 15.25 11.75 15.25L3.75 15.25Q2.25 15.25 2.25 13.75Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2.5"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M2.25 18.75L13.25 18.75" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M16.5 9.25Q16.5 8 17.75 8L20.5 8Q21.75 8 21.75 9.25L21.75 19.25Q21.75 20.5 20.5 20.5L17.75 20.5Q16.5 20.5 16.5 19.25ZM18.225 18a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M16.5 9.25Q16.5 8 17.75 8L20.5 8Q21.75 8 21.75 9.25L21.75 19.25Q21.75 20.5 20.5 20.5L17.75 20.5Q16.5 20.5 16.5 19.25Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M5.25 6.75L10.25 11.75M10.25 6.75L5.25 11.75" />
+</vector>

@@ -34,7 +34,7 @@
       android:background="@android:color/transparent"
       android:contentDescription="@string/notice_volume_down"
       android:scaleType="center"
-      android:src="@drawable/ic_volume_down"
+      android:src="@drawable/ic_notice_volume_down"
       android:tint="@color/notice_icon" />
     <ImageButton
       android:id="@+id/notice_mute"
@@ -43,7 +43,7 @@
       android:background="@android:color/transparent"
       android:contentDescription="@string/surface_mute_toggle"
       android:scaleType="center"
-      android:src="@drawable/ic_volume_mute"
+      android:src="@drawable/ic_notice_mute"
       android:tint="@color/notice_icon" />
     <ImageButton
       android:id="@+id/notice_volume_up"
@@ -52,7 +52,7 @@
       android:background="@android:color/transparent"
       android:contentDescription="@string/notice_volume_up"
       android:scaleType="center"
-      android:src="@drawable/ic_volume_up"
+      android:src="@drawable/ic_notice_volume_up"
       android:tint="@color/notice_icon" />
     <ImageButton
       android:id="@+id/notice_remote"
@@ -61,7 +61,7 @@
       android:background="@android:color/transparent"
       android:contentDescription="@string/notice_remote"
       android:scaleType="center"
-      android:src="@drawable/ic_set_trackpad"
+      android:src="@drawable/ic_notice_remote"
       android:tint="@color/notice_icon" />
   </LinearLayout>
 </LinearLayout>

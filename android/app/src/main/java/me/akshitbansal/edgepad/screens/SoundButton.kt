@@ -21,7 +21,7 @@ private const val SIDE_DP = 4f
 private const val ABOVE_DP = 8f
 
 /** Where the waves grow from: the speaker's mouth, in the icon's own 24 grid. */
-private const val MOUTH_X = 11f / 24f
+private const val MOUTH_X = 14f / 24f
 private const val MOUTH_Y = 0.5f
 private const val SMALL_WAVES = 0.6f
 

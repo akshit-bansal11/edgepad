@@ -35,6 +35,8 @@ class Glyph(
         MIC(R.drawable.ic_mic),
         STOP(R.drawable.ic_stop),
         TRACKPAD(R.drawable.ic_set_trackpad),
+        PHONE_CAST(R.drawable.ic_phone_cast),
+        PHONE_CAST_OFF(R.drawable.ic_phone_cast_off),
     }
 
     private val density = resources.displayMetrics.density

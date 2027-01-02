@@ -315,8 +315,9 @@ class DisplayScreen(
         }
 
     // Two buttons in one place: the one that fits what is happening is shown.
-    private val share = onShare?.let { tap -> shareButton(Glyph.Shape.PHONE, R.string.display_share_phone, tap) }
-    private val unshare = onShare?.let { tap -> shareButton(Glyph.Shape.STOP, R.string.display_share_stop, tap) }
+    private val share = onShare?.let { tap -> shareButton(Glyph.Shape.PHONE_CAST, R.string.display_share_phone, tap) }
+    private val unshare =
+        onShare?.let { tap -> shareButton(Glyph.Shape.PHONE_CAST_OFF, R.string.display_share_stop, tap) }
 
     private val label =
         Runnable {
