@@ -413,7 +413,7 @@
       arc: (l, c) => [cornerDial(l.ph, 'tl', 0.24, { rot: c.lb * 0.25 }), cornerDial(l.ph2, 'br', 0.24, { rot: -c.lb * 0.25 })].concat(four([ring(0, 0, 1, 1)]).slice(2).map((a) => ({ ...a, o: 0 }))),
     },
     dials: {
-      at: () => close({ ph: L([540, 1060, 776], [960, 660, 1300]) }, [175, 130, 450, 225]),
+      at: () => ({ ph: L([540, 1060, 776], [960, 660, 1300]) }),
       phone: (ctx, c) => {
         const style = clamp(Math.floor(c.lb / 2), 0, 3);
         EP6.corners(ctx, { style, slide: style - (style ? 1 - ease((c.lb - style * 2) / 0.25) : 0) });

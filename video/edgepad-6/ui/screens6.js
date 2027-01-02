@@ -183,48 +183,44 @@
     ctx.restore();
   };
 
-  // ---- Corners page (screens/CornersScreen.kt): the Dial style segmented control over the corner list. o.style 0..3 ----
+  // ---- Corners page (screens/CornersScreen.kt): bar, title, the Dial style control, "Pick a corner" and "Assign to". o.style 0..3 ----
   const STYLES = ['Corners', 'Vertical', 'Horizontal', 'All 8'];
+  const NAMES = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
+  const HELD4 = ['VOL · Volume', 'APPS · App switcher', 'TABS · Browser tabs', 'ZOOM · Zoom'];
+  const SLOTS = [['Top left · left', 0, 0.5, 'VOL · Volume'], ['Top left · top', 0.5, 0, 'APPS · App switcher'], ['Top right · top', 0.5, 0, 'SCROLL · Vertical scroll'], ['Top right · right', 1, 0.5, 'BRI · Brightness'], ['Bottom right · right', 1, 0.5, 'ZOOM · Zoom'], ['Bottom right · bottom', 0.5, 1, 'RATE · Refresh rate'], ['Bottom left · bottom', 0.5, 1, 'ZOOM · Zoom'], ['Bottom left · left', 0, 0.5, 'SCRUB · Media scrub']];
+  const KINDS = ['Off', 'VOL · Volume', 'BRI · Brightness', 'ZOOM · Zoom', 'SCRUB · Media scrub', 'APPS · App switcher', 'RATE · Refresh rate', 'SCROLL · Vertical scroll'];
   EP6.corners = (ctx, o = {}) => {
     const style = o.style || 0;
     ctx.fillStyle = '#0E0F12';
     ctx.fillRect(0, 0, W, H);
     icon(ctx, 'chevron_left', 14, 20, 18, PAL.accent);
-    textMid(ctx, 'Settings', 30, 21, { size: 15, w: 'Bold', color: PAL.accent });
+    textMid(ctx, 'Dials', 30, 21, { size: 15, w: 'Bold', color: PAL.accent });
     textMid(ctx, 'Corners', 17, 64, { size: 29, w: 'Black', color: PAL.ink });
     fillRR(ctx, 14, 84, 772, 42, 12, C.card);
     fillRR(ctx, 28, 91, 744, 28, 7, C.seg);
     fillRR(ctx, 29.5 + (o.slide ?? style) * 185.4, 92.5, 184, 25, 6, C.pill);
     STYLES.forEach((s, i) => textMid(ctx, s, 122 + i * 185.4, 105, { size: 12, w: i === style ? 'Bold' : 'Regular', color: PAL.ink, align: 'center' }));
-    // the phone's own shape, showing where each dial lies
-    fillRR(ctx, 14, 138, 772, 208, 12, C.card);
-    const x = 190, y = 152, w = 420, h = 180;
-    rr(ctx, x, y, w, h, 22);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = rgba(PAL.dim);
-    ctx.stroke();
-    const arm = 44;
-    ctx.strokeStyle = rgba(PAL.accent);
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]].forEach(([cx, cy, sx, sy]) => {
-      ctx.beginPath();
-      if (style === 0 || style === 3) {
-        ctx.moveTo(cx + sx * 6, cy + sy * (arm + 14));
-        ctx.lineTo(cx + sx * 6, cy + sy * 24);
-        if (style === 0) ctx.quadraticCurveTo(cx + sx * 6, cy + sy * 6, cx + sx * 24, cy + sy * 6);
-        else ctx.moveTo(cx + sx * 24, cy + sy * 6);
-        ctx.lineTo(cx + sx * (arm + 14), cy + sy * 6);
-      } else if (style === 1) {
-        ctx.moveTo(cx + sx * 6, cy + sy * 26);
-        ctx.lineTo(cx + sx * 6, cy + sy * 78);
-      } else {
-        ctx.moveTo(cx + sx * 26, cy + sy * 6);
-        ctx.lineTo(cx + sx * 110, cy + sy * 6);
-      }
-      ctx.stroke();
+    textMid(ctx, 'Pick a corner', 20, 143, { size: 13, w: 'Bold', color: PAL.dim });
+    textMid(ctx, 'Assign to: ' + (style === 3 ? SLOTS[0][0] : NAMES[0]), 414, 143, { size: 13, w: 'Bold', color: PAL.dim });
+    fillRR(ctx, 14, 156, 378, 196, 12, C.card);
+    // Where each corner's dial lies in its 20 dp tile: at the corner, or at the middle of an edge.
+    const spot = [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 0.3], [1, 0.3], [1, 0.7], [0, 0.7]], [[0.3, 0], [0.7, 0], [0.7, 1], [0.3, 1]]];
+    const rows = style === 3 ? SLOTS.map(([n, x, y, v]) => [n, [x, y], v]) : NAMES.map((n, i) => [n, spot[style][i], HELD4[i]]);
+    const h = 196 / rows.length;
+    rows.forEach(([name, [fx, fy], value], i) => {
+      const cy = 156 + h * (i + 0.5);
+      if (i === 0) fillRR(ctx, 18, 158, 370, h - 2, 8, C.seg);
+      fillRR(ctx, 28, cy - 9, 18, 18, 5, '#2B2D33');
+      fillRR(ctx, 30 + fx * 7, cy - 7 + fy * 7, 7, 7, 2, i ? rgba(PAL.dim) : rgba(PAL.accent));
+      textMid(ctx, name, 56, cy, { size: 11.5, w: 'Bold', color: PAL.ink });
+      textMid(ctx, value, 380, cy, { size: 11, color: PAL.dim, align: 'right' });
     });
-    textMid(ctx, STYLES[style], 400, 242, { size: 22, w: 'Black', color: PAL.ink, align: 'center' });
+    fillRR(ctx, 408, 156, 378, 196, 12, C.card);
+    KINDS.forEach((k, i) => {
+      const cy = 170 + i * 24;
+      textMid(ctx, k, 424, cy, { size: 12, color: PAL.ink });
+      if (i === 1) icon(ctx, 'check', 764, cy, 16, PAL.accent);
+    });
   };
 
   // ---- Macros (screens/MacroGrid.kt): one grid, up to 15 to a page, search beside the gear. o.count shown, o.press index ----
