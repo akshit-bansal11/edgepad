@@ -1,5 +1,6 @@
 # The Edgepad 6 films (video/edgepad-6/README.md). Runs only when that folder or this file changes on the video branch.
 # Read-only, no secrets; every `uses:` is pinned to a commit SHA with its tag in a trailing comment.
+# video/edgepad-6/render.txt names the cuts to render.
 name: motion-edgepad-6
 
 on:
@@ -17,10 +18,17 @@ concurrency:
   group: motion-edgepad-6
   cancel-in-progress: true
 
+env:
+  HYPERFRAMES: hyperframes@0.8.193
+  HYPERFRAMES_SKIP_SKILLS: "1"
+  DO_NOT_TRACK: "1"
+
 jobs:
-  analyze:
+  sound:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    outputs:
+      cuts: ${{ steps.cuts.outputs.cuts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,14 +36,121 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Analyse the three CC0 tracks
-        working-directory: video/edgepad-6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - name: Install ffmpeg and numpy
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           pip install numpy==2.5.4
-          python analyze.py music/funky-house.mp3 music/space-city.mp3 music/slampe.ogg
+      - name: Which cuts
+        id: cuts
+        run: echo "cuts=$(jq -R -c 'split(" ") | map(select(. != ""))' video/edgepad-6/render.txt)" >> "$GITHUB_OUTPUT"
+      - name: Mix the sound and write the pages
+        working-directory: video/edgepad-6
+        run: |
+          node --check ui/film.js
+          node --check ui/screens6.js
+          python build.py
+      - name: Gather the renderers
+        working-directory: video/edgepad-6
+        run: |
+          mkdir -p lib
+          cp -r ../../assets/video/ui ../../assets/video/brand lib/
+      - name: Lint the compositions
+        working-directory: video/edgepad-6
+        run: |
+          for f in long-*.html short-*.html; do npx --yes "$HYPERFRAMES" lint "$f"; done
+      - name: Check the compositions
+        continue-on-error: true
+        working-directory: video/edgepad-6
+        run: npx --yes "$HYPERFRAMES" check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: analyze
-          path: video/edgepad-6/out/analyze/
+          name: sound
+          include-hidden-files: false
+          path: |
+            video/edgepad-6/out/
+            video/edgepad-6/lib/
+            video/edgepad-6/long-*.html
+            video/edgepad-6/short-*.html
+          retention-days: 1
+          if-no-files-found: error
+
+  render:
+    needs: sound
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cut: ${{ fromJSON(needs.sound.outputs.cuts) }}
+    env:
+      CUT: ${{ matrix.cut }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg, numpy and pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install numpy==2.5.4 pillow==11.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sound
+          path: video/edgepad-6
+      - name: Render and mux
+        working-directory: video/edgepad-6
+        run: |
+          set -euo pipefail
+          film="${CUT%%-*}"
+          mkdir -p "out/review/$CUT"
+          if ! npx --yes "$HYPERFRAMES" render -c "$CUT.html" --fps 30 --video-bitrate 20M --output "out/$CUT-silent.mp4"; then
+            [ -s "out/$CUT-silent.mp4" ] || exit 1
+            echo "::warning::the render exited non-zero after writing the file; kept"
+          fi
+          case "$CUT" in
+            long-portrait) name=edgepad-long-portrait ;;
+            long-landscape) name=edgepad-long-landscape ;;
+            short-portrait) name=edgepad-6-short-portrait ;;
+            *) name=edgepad-6-short-landscape ;;
+          esac
+          ffmpeg -y -loglevel error -i "out/$CUT-silent.mp4" -i "out/$film/mix.wav" -map 0:v:0 -map 1:a:0 \
+            -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/review/$CUT/$name.mp4"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+      - name: Beat sheets and contact sheet
+        working-directory: video/edgepad-6
+        run: |
+          set -euo pipefail
+          film="${CUT%%-*}"
+          python sheets.py "out/review/$CUT/$NAME.mp4" "out/$film/landings.json" "out/$film/timing.json" "out/review/$CUT"
+          case "$CUT" in *portrait) tile="scale=270:-1,tile=6x6" ;; *) tile="scale=480:-1,tile=4x9" ;; esac
+          every=2
+          [ "$film" = short ] && every=0.75
+          ffmpeg -y -loglevel error -i "out/review/$CUT/$NAME.mp4" -vf "fps=1/$every,$tile:padding=6:color=white" -q:v 3 "out/review/$CUT/contact-%d.jpg"
+      - name: QA
+        working-directory: video/edgepad-6
+        run: |
+          set -o pipefail
+          film="${CUT%%-*}"
+          case "$CUT" in
+            *portrait) args="--vertical --expect 1080x1920" ;;
+            *) args="--expect 1920x1080" ;;
+          esac
+          python qa.py "out/review/$CUT/$NAME.mp4" --timing "out/$film/timing.json" $args \
+            --landings "out/$film/landings.json" --out "out/review/$CUT" | tee "out/review/$CUT/qa.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cut-${{ matrix.cut }}
+          path: video/edgepad-6/out/review/${{ matrix.cut }}/
+          retention-days: 7
+          if-no-files-found: error

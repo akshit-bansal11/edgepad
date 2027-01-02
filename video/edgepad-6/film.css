@@ -1,0 +1,6 @@
+@font-face { font-family: Lato; font-weight: 400; src: url(lib/brand/Lato-Regular.ttf); }
+@font-face { font-family: Lato; font-weight: 700; src: url(lib/brand/Lato-Bold.ttf); }
+@font-face { font-family: Lato; font-weight: 900; src: url(lib/brand/Lato-Black.ttf); }
+html, body { margin: 0; padding: 0; background: #1E2026; }
+#root { position: relative; overflow: hidden; }
+canvas { display: block; }

@@ -381,7 +381,8 @@
       const extra = S.extra ?? f;
       // The empty halves only count once they hold a dial, so the four move first and the new four join after.
       const live = slots.map(([, , corner]) => corner !== null || extra > 0.02);
-      const centres = slots.map(([s]) => per.slotAt(s, SLOT_OFFSET));
+      // S.horiz (6.0.0 Dial style: Horizontal): each corner dial takes the other half of its corner, on the top or bottom edge.
+      const centres = slots.map(([s, , corner]) => per.slotAt(corner !== null && S.horiz ? s ^ 1 : s, SLOT_OFFSET));
       const split = span(centres.filter((_, i) => live[i]), per.length, keepOut, 16);
       let j = 0;
       slots.forEach(([slot, kind, corner], i) => {

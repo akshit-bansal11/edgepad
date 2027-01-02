@@ -1,0 +1,34 @@
+{
+ "long": {
+  "track": "music/funky-house.mp3", "bpm": 128, "first": 0.113, "bars": [[4, 20], [20, 28], [28, 36], [4, 10]], "fade": 2.0,
+  "scenes": [
+   {"id": "hook", "beats": 8, "head": [[0, "Your laptop. *Across* the room."], [4, "Stay *sitting*."]], "cues": [[0, "thud"], [4, "swish"]]},
+   {"id": "volume", "beats": 12, "head": [[0, "Volume under your *thumb*."], [6, "Every corner is a *dial*."]], "cues": [[0, "thump"], [1, "tick"], [1.5, "tick"], [2, "tick"], [2.5, "tick"], [3, "tick"], [3.5, "tick"], [4, "tick"], [4.5, "mallet"]]},
+   {"id": "corners", "beats": 10, "head": [[0, "Four corners. Four *dials*."], [5, "Or all *eight*."]], "note": "Dial style on the Corners page", "cues": [[0, "mallet"], [1, "mallet"], [2, "mallet"], [3, "mallet"], [5, "swish"], [6, "tick"], [7, "tick"], [8, "thump"]]},
+   {"id": "trackpad", "beats": 10, "head": [[0, "Move."], [2, "Move. Tap."], [4, "Move. Tap. *Play*."]], "cues": [[0, "swish"], [2, "click"], [4, "thump"], [6, "tick"]]},
+   {"id": "keyboard", "beats": 12, "head": [[0, "Type on your *phone*."], [8, "It lands on the *laptop*."]], "type": {"start": 1, "step": 0.5, "text": "see you at eight"}, "cues": [[0, "swish"]]},
+   {"id": "controls", "beats": 8, "head": [[0, "Everything else, *one tap* away."]], "cues": [[0, "pop"], [2, "tick"], [3, "tick"], [7, "click"]]},
+   {"id": "present", "beats": 12, "head": [[0, "Run the *slides*."], [6, "Draw *on* them."]], "cues": [[0, "swish"], [2, "click"], [4, "click"], [6, "swish"], [10, "mallet"]]},
+   {"id": "stats", "beats": 8, "head": [[0, "Watch the laptop *work*."]], "cues": [[0, "thump"], [2, "tick"], [3, "tick"], [4, "tick"]]},
+   {"id": "macros", "beats": 16, "head": [[0, "One tap opens *anything*."], [8, "*Fifteen* to a page."]], "fill": [0, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11], "fire": {"start": 12, "step": 0.25, "count": 12}, "cues": [[15, "riser"]]},
+   {"id": "gamepad", "beats": 16, "head": [[0, "Now *race*."], [6, "Your phone is the *gamepad*."]], "note": "Virtual Xbox controller on Windows and Linux", "cues": [[0, "boom"], [4, "swish"], [8, "thud"], [12, "thump"]]},
+   {"id": "send", "beats": 8, "head": [[0, "Copy here. Paste *there*."], [4, "*Send* a file across."]], "cues": [[0, "click"], [2, "mallet"], [4, "click"], [6, "thump"]]},
+   {"id": "mirror", "beats": 8, "head": [[0, "Your screen, on your *phone*."], [4, "Pinch to *zoom*."]], "note": "Windows and Mac", "cues": [[0, "thump"], [4, "swish"], [6, "mallet"]]},
+   {"id": "phone", "beats": 8, "head": [[0, "And your phone, on your *laptop*."]], "note": "Windows only", "cues": [[0, "thump"], [2, "tick"], [4, "click"], [6, "mallet"]]},
+   {"id": "webcam", "beats": 8, "head": [[0, "It's a *webcam*, too."]], "note": "Windows 10 and 11", "cues": [[0, "shutter"], [4, "mallet"]]},
+   {"id": "end", "beats": 8, "head": [[2, "Free. No account. *No server*."]], "cues": [[0, "whoosh"], [2, "ding"]]}
+  ]
+ },
+ "short": {
+  "track": "music/slampe.ogg", "bpm": 114, "first": 0.031, "bars": [[19, 24], [34, 40]], "fade": 2.1,
+  "scenes": [
+   {"id": "mirror", "beats": 5, "head": [[0, "Your laptop, *on your phone*."]], "note": "Edgepad 6 · Windows and Mac", "cues": [[0, "thud"], [2, "swish"]]},
+   {"id": "pinch", "beats": 4, "head": [[0, "Pinch to *zoom*."]], "note": "Up to 5×", "cues": [[0, "swish"], [2, "mallet"]]},
+   {"id": "phone", "beats": 5, "head": [[0, "Your phone, *on your laptop*."]], "note": "Windows only", "cues": [[0, "thump"], [2, "tick"], [3, "click"]]},
+   {"id": "webcam", "beats": 6, "head": [[0, "And your laptop's *webcam*."]], "note": "Windows 10 and 11", "cues": [[0, "shutter"], [3, "mallet"], [5, "riser"]]},
+   {"id": "gamepads", "beats": 8, "head": [[0, "Two phones. Two *gamepads*."]], "note": "Windows and Linux", "cues": [[0, "boom"], [2, "thud"], [4, "thump"], [6, "thump"]]},
+   {"id": "dials", "beats": 8, "head": [[0, "Dials your *way*."]], "note": "Corners · Vertical · Horizontal · All 8", "cues": [[0, "mallet"], [2, "tick"], [4, "tick"], [6, "thump"]]},
+   {"id": "end", "beats": 8, "head": [[2, "Edgepad *6* is out."]], "cues": [[0, "whoosh"], [2, "ding"]]}
+  ]
+ }
+}
